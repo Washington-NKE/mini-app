@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Learning Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .nav button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .course-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .course-card.completed::before {
+            content: "✓ Completed";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .course-card h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.5em;
+        }
+
+        .course-card p {
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #868e96;
+            font-size: 0.9em;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .course-detail h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .course-description {
+            color: #495057;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .lessons-section h3 {
+            color: #495057;
+            margin: 30px 0 20px;
+            font-size: 1.5em;
+        }
+
+        .lesson-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .lesson-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .lesson-item h4 {
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .lesson-item p {
+            color: #6c757d;
+            font-size: 0.95em;
+        }
+
+        .complete-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .complete-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .complete-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 E-Learning Platform</h1>
+            <p>Expand your knowledge, one course at a time</p>
+        </header>
+
+        <div class="nav">
+            <button onclick="showHome()">← Back to Courses</button>
+        </div>
+
+        <div class="content">
+            <!-- Home Page -->
+            <div id="homePage" class="page active">
+                <div class="stats">
+                    <div class="stat-card">
+                        <h4 id="totalCourses">0</h4>
+                        <p>Total Courses</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 id="completedCourses">0</h4>
+                        <p>Completed</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 id="progressPercent">0%</h4>
+                        <p>Overall Progress</p>
+                    </div>
+                </div>
+
+                <h2 style="color: #495057; margin-bottom: 20px;">Available Courses</h2>
+                <div id="coursesGrid" class="courses-grid"></div>
+            </div>
+
+            <!-- Course Detail Page -->
+            <div id="detailPage" class="page">
+                <div class="course-detail" id="courseDetail"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Course data
+        const coursesData = [
+            {
+                id: 1,
+                title: "Web Development Fundamentals",
+                description: "Learn the basics of HTML, CSS, and JavaScript to build modern websites from scratch.",
+                duration: "8 weeks",
+                lessons: 24,
+                completed: false,
+                lessonsData: [
+                    { title: "Introduction to HTML", description: "Learn HTML tags, elements, and document structure" },
+                    { title: "CSS Styling Basics", description: "Master styling with colors, fonts, and layouts" },
+                    { title: "JavaScript Fundamentals", description: "Variables, functions, and control flow" },
+                    { title: "Building Your First Website", description: "Put it all together in a complete project" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Python Programming",
+                description: "Master Python from beginner to advanced levels with hands-on projects and real-world applications.",
+                duration: "10 weeks",
+                lessons: 30,
+                completed: false,
+                lessonsData: [
+                    { title: "Python Basics", description: "Syntax, variables, and data types" },
+                    { title: "Control Structures", description: "Loops, conditionals, and logic" },
+                    { title: "Functions and Modules", description: "Code organization and reusability" },
+                    { title: "Object-Oriented Programming", description: "Classes, objects, and inheritance" },
+                    { title: "Final Project", description: "Build a complete Python application" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Data Science Essentials",
+                description: "Explore data analysis, visualization, and machine learning with Python and popular libraries.",
+                duration: "12 weeks",
+                lessons: 36,
+                completed: false,
+                lessonsData: [
+                    { title: "Introduction to Data Science", description: "Overview and tools of the trade" },
+                    { title: "Data Analysis with Pandas", description: "Manipulate and analyze datasets" },
+                    { title: "Data Visualization", description: "Create compelling charts and graphs" },
+                    { title: "Machine Learning Basics", description: "Introduction to ML algorithms" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Mobile App Development",
+                description: "Create native mobile applications for iOS and Android using React Native framework.",
+                duration: "10 weeks",
+                lessons: 28,
+                completed: false,
+                lessonsData: [
+                    { title: "React Native Setup", description: "Environment configuration and first app" },
+                    { title: "Components and Props", description: "Building reusable UI elements" },
+                    { title: "Navigation and Routing", description: "Multi-screen app navigation" },
+                    { title: "API Integration", description: "Connecting to backend services" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Digital Marketing Masterclass",
+                description: "Learn SEO, social media marketing, content strategy, and analytics to grow your online presence.",
+                duration: "6 weeks",
+                lessons: 20,
+                completed: false,
+                lessonsData: [
+                    { title: "Marketing Fundamentals", description: "Core concepts and strategies" },
+                    { title: "SEO Optimization", description: "Rank higher in search results" },
+                    { title: "Social Media Strategy", description: "Engage and grow your audience" },
+                    { title: "Analytics and ROI", description: "Measure campaign success" }
+                ]
+            },
+            {
+                id: 6,
+                title: "UI/UX Design Principles",
+                description: "Design beautiful and user-friendly interfaces with modern design tools and methodologies.",
+                duration: "8 weeks",
+                lessons: 22,
+                completed: false,
+                lessonsData: [
+                    { title: "Design Thinking", description: "User-centered design approach" },
+                    { title: "Wireframing and Prototyping", description: "Create interactive mockups" },
+                    { title: "Visual Design", description: "Color, typography, and composition" },
+                    { title: "Usability Testing", description: "Validate your designs with users" }
+                ]
+            }
+        ];
+
+        // Load completion status from memory
+        let courses = JSON.parse(localStorage.getItem('courses')) || coursesData;
+
+        // Initialize the app
+        function init() {
+            renderCourses();
+            updateStats();
+        }
+
+        // Render courses grid
+        function renderCourses() {
+            const grid = document.getElementById('coursesGrid');
+            grid.innerHTML = '';
+
+            courses.forEach(course => {
+                const card = document.createElement('div');
+                card.className = `course-card ${course.completed ? 'completed' : ''}`;
+                card.onclick = () => showCourseDetail(course.id);
+                
+                card.innerHTML = `
+                    <h3>${course.title}</h3>
+                    <p>${course.description}</p>
+                    <div class="course-meta">
+                        <span>📅 ${course.duration}</span>
+                        <span>📖 ${course.lessons} lessons</span>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Show course detail page
+        function showCourseDetail(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            const detailDiv = document.getElementById('courseDetail');
+            
+            const lessonsHTML = course.lessonsData.map((lesson, index) => `
+                <div class="lesson-item">
+                    <h4>Lesson ${index + 1}: ${lesson.title}</h4>
+                    <p>${lesson.description}</p>
+                </div>
+            `).join('');
+
+            detailDiv.innerHTML = `
+                <h2>${course.title}</h2>
+                <div class="course-description">
+                    <p>${course.description}</p>
+                    <p><strong>Duration:</strong> ${course.duration} | <strong>Lessons:</strong> ${course.lessons}</p>
+                </div>
+                <div class="lessons-section">
+                    <h3>Course Curriculum</h3>
+                    ${lessonsHTML}
+                </div>
+                <button class="complete-btn" onclick="completeCourse(${courseId})" ${course.completed ? 'disabled' : ''}>
+                    ${course.completed ? '✓ Course Completed' : 'Mark as Completed'}
+                </button>
+            `;
+
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('detailPage').classList.add('active');
+        }
+
+        // Show home page
+        function showHome() {
+            document.getElementById('detailPage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+        }
+
+        // Complete a course
+        function completeCourse(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            course.completed = true;
+            
+            // Save to memory
+            localStorage.setItem('courses', JSON.stringify(courses));
+            
+            // Update UI
+            showCourseDetail(courseId);
+            renderCourses();
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = courses.length;
+            const completed = courses.filter(c => c.completed).length;
+            const progress = Math.round((completed / total) * 100);
+
+            document.getElementById('totalCourses').textContent = total;
+            document.getElementById('completedCourses').textContent = completed;
+            document.getElementById('progressPercent').textContent = progress + '%';
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
